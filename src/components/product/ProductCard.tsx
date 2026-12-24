@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Heart, MapPin, Sparkles } from 'lucide-react';
+import { Heart, MapPin } from 'lucide-react';
 import { useWishlist } from '@/context/WishlistContext';
 import { formatCurrency } from '@/lib/utils';
 import type { ProductWithImages } from '@/types/database';
@@ -42,144 +42,96 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
     await toggleWishlist(product.id);
   };
 
+  const salePrice = product.discount_price || product.sale_price;
+  const percentOff =
+    product.discount_price && product.sale_price && product.sale_price > product.discount_price
+      ? Math.round(((product.sale_price - product.discount_price) / product.sale_price) * 100)
+      : 0;
+
   return (
-    <div className="group relative flex flex-col bg-white rounded-2xl border border-neutral-100 overflow-hidden hover:shadow-xl hover:border-neutral-200 transition-all duration-300">
-      {/* Image Container with 3:4 Aspect Ratio */}
-      <Link href={`/products/${product.id}`} className="relative aspect-3/4 w-full bg-neutral-100 overflow-hidden block">
-        <Image
-          src={imgSrc}
-          alt={product.title}
-          fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
-          priority={priority}
-          onError={() => setImgSrc('/placeholder-dress.jpg')}
-        />
+    <div className="group relative flex h-full flex-col bg-white rounded-lg border border-neutral-200 overflow-hidden hover:shadow-md transition-shadow">
+      <Link href={`/products/${product.id}`} className="flex flex-1 flex-col">
+        <div className="relative aspect-3/4 w-full bg-neutral-100 overflow-hidden">
+          <Image
+            src={imgSrc}
+            alt={product.title}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            priority={priority}
+            onError={() => setImgSrc('/placeholder-dress.jpg')}
+          />
 
-        {/* Sold Out Overlay for buy/both listings */}
-        {isSoldOut && (
-          <div className="absolute inset-0 bg-neutral-950/50 backdrop-blur-[2px] z-10 flex items-center justify-center">
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-rose-600 text-white px-3 py-1 rounded-full shadow-md">
-              Sold Out
-            </span>
-          </div>
-        )}
-
-        {/* Wishlist Button */}
-        <button
-          type="button"
-          onClick={handleWishlistClick}
-          aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all duration-200 z-10 ${
-            wishlisted
-              ? 'bg-rose-50 text-rose-600 shadow-md'
-              : 'bg-white/80 text-neutral-600 hover:bg-white hover:text-neutral-900 shadow-xs'
-          }`}
-        >
-          <Heart className={`w-4 h-4 ${wishlisted ? 'fill-rose-600' : ''}`} />
-        </button>
-
-        {/* Badges on top left */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-          {product.featured && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider uppercase bg-amber-500 text-white px-2 py-0.5 rounded-full shadow-xs">
-              <Sparkles className="w-3 h-3" /> Featured
-            </span>
+          {isSoldOut && (
+            <div className="absolute inset-0 bg-neutral-950/50 z-10 flex items-center justify-center">
+              <span className="text-xs font-bold uppercase bg-rose-600 text-white px-3 py-1 rounded-full">
+                Sold Out
+              </span>
+            </div>
           )}
 
-          {isRental && (
-            <span className="inline-block text-[10px] font-bold tracking-wider uppercase bg-neutral-900/90 text-emerald-400 px-2 py-0.5 rounded-full backdrop-blur-xs">
-              For Rent
-            </span>
-          )}
-
-          {isSale && !isRental && (
-            <span className="inline-block text-[10px] font-bold tracking-wider uppercase bg-neutral-900/90 text-white px-2 py-0.5 rounded-full backdrop-blur-xs">
-              Buy Now
-            </span>
-          )}
+          <span
+            className={`absolute bottom-2 left-2 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+              isRental ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-neutral-900'
+            }`}
+          >
+            {isRental ? 'For Rent' : 'Buy Now'}
+          </span>
         </div>
 
-        {/* City tag on bottom right */}
-        {product.city && (
-          <div className="absolute bottom-3 right-3 z-10 bg-neutral-950/70 backdrop-blur-xs text-white text-[10px] font-medium px-2 py-0.5 rounded-full flex items-center gap-1">
-            <MapPin className="w-3 h-3 text-emerald-400" />
-            {product.city}
-          </div>
-        )}
+        <div className="flex flex-1 flex-col gap-1 p-2 sm:p-3 min-w-0">
+          <p className="text-[11px] font-semibold uppercase text-neutral-500 truncate">
+            {product.brand || product.category?.name || 'Designer'}
+          </p>
+          <h3 className="text-[13px] sm:text-sm text-neutral-900 line-clamp-2 leading-snug">
+            {product.title}
+          </h3>
 
-        {/* Quick view size chips on bottom hover */}
-        {product.size && (
-          <div className="absolute bottom-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-            <span className="text-[10px] font-semibold bg-white/90 backdrop-blur-xs text-neutral-800 px-2 py-0.5 rounded-md shadow-xs">
-              Size: {product.size}
+          {isRental && product.rent_price_per_day ? (
+            <p className="text-base font-bold text-neutral-950">
+              {formatCurrency(product.rent_price_per_day)}
+              <span className="text-xs font-medium text-neutral-500"> / day</span>
+            </p>
+          ) : isSale && product.sale_price ? (
+            <p className="flex flex-wrap items-baseline gap-x-1.5">
+              <span className="text-base font-bold text-neutral-950">{formatCurrency(salePrice)}</span>
+              {percentOff > 0 && (
+                <>
+                  <span className="text-xs text-neutral-500 line-through">{formatCurrency(product.sale_price)}</span>
+                  <span className="text-xs font-bold text-emerald-700">{percentOff}% off</span>
+                </>
+              )}
+            </p>
+          ) : (
+            <p className="text-xs font-semibold text-neutral-600">Available on request</p>
+          )}
+
+          {isRental && product.security_deposit ? (
+            <p className="text-[11px] text-neutral-500">
+              Refundable deposit {formatCurrency(product.security_deposit)}
+            </p>
+          ) : null}
+
+          <p className="mt-auto pt-1 text-[11px] text-neutral-500 flex items-center gap-1">
+            <MapPin className="w-3 h-3 text-emerald-600 shrink-0" />
+            <span className="truncate">
+              {[product.city, product.size && `Size ${product.size}`].filter(Boolean).join(' · ')}
             </span>
-          </div>
-        )}
+          </p>
+        </div>
       </Link>
 
-      {/* Details info */}
-      <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between gap-2 min-w-0">
-        <div>
-          {/* Brand or Category */}
-          <div className="flex items-center justify-between text-xs text-neutral-400 mb-1 gap-1">
-            <span className="font-semibold uppercase tracking-wider truncate">
-              {product.brand || product.category?.name || 'Designer'}
-            </span>
-            {product.condition && (
-              <span className="text-[10px] bg-neutral-100 text-neutral-600 px-1.5 py-0.5 rounded-sm capitalize shrink-0">
-                {product.condition.replace('_', ' ')}
-              </span>
-            )}
-          </div>
-
-          {/* Title with line-clamp-2 */}
-          <Link href={`/products/${product.id}`} className="group-hover:text-emerald-700 transition-colors block">
-            <h3 className="font-medium text-neutral-900 text-xs sm:text-sm line-clamp-2 leading-snug">
-              {product.title}
-            </h3>
-          </Link>
-        </div>
-
-        {/* Pricing area — never clipped */}
-        <div className="pt-2 border-t border-neutral-100 flex flex-wrap items-baseline justify-between gap-1">
-          {isRental && product.rent_price_per_day ? (
-            <div className="min-w-0">
-              <div className="flex items-baseline gap-1">
-                <span className="text-sm sm:text-base font-bold text-neutral-950 whitespace-nowrap">
-                  {formatCurrency(product.rent_price_per_day)}
-                </span>
-                <span className="text-[10px] sm:text-[11px] text-neutral-500 font-medium">/ day</span>
-              </div>
-              {product.security_deposit ? (
-                <p className="text-[10px] text-neutral-400 truncate max-w-full">
-                  Deposit: {formatCurrency(product.security_deposit)}
-                </p>
-              ) : null}
-            </div>
-          ) : isSale && product.sale_price ? (
-            <div className="flex items-baseline gap-1.5 flex-wrap">
-              <span className="text-sm sm:text-base font-bold text-neutral-950 whitespace-nowrap">
-                {formatCurrency(product.discount_price || product.sale_price)}
-              </span>
-              {product.discount_price && product.sale_price > product.discount_price && (
-                <span className="text-xs text-neutral-400 line-through whitespace-nowrap">
-                  {formatCurrency(product.sale_price)}
-                </span>
-              )}
-            </div>
-          ) : (
-            <span className="text-xs font-semibold text-neutral-600">Available on request</span>
-          )}
-
-          <Link
-            href={`/products/${product.id}`}
-            className="text-xs font-semibold text-neutral-900 group-hover:text-emerald-600 hover:underline transition-colors shrink-0"
-          >
-            {isRental ? 'Rent' : 'Buy'} →
-          </Link>
-        </div>
-      </div>
+      <button
+        type="button"
+        onClick={handleWishlistClick}
+        aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+        aria-pressed={wishlisted}
+        className={`absolute top-2 right-2 p-2 rounded-full bg-white shadow-xs z-10 ${
+          wishlisted ? 'text-rose-600' : 'text-neutral-500 hover:text-neutral-900'
+        }`}
+      >
+        <Heart className={`w-4 h-4 ${wishlisted ? 'fill-rose-600' : ''}`} />
+      </button>
     </div>
   );
 }

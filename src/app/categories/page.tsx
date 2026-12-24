@@ -4,18 +4,7 @@ import Link from 'next/link';
 import { createCatalogClient } from '@/lib/supabase/catalog';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { Category } from '@/types/database';
-import {
-  Sparkles,
-  ShoppingBag,
-  ArrowRight,
-  ShieldCheck,
-  Truck,
-  RotateCcw,
-  Tag,
-  Layers,
-  ChevronRight,
-  Flame,
-} from 'lucide-react';
+import { CategoryBrowser } from '@/components/category/CategoryBrowser';
 
 export const revalidate = 60; // ISR revalidation
 
@@ -160,6 +149,9 @@ const CATEGORY_META: Record<
   },
 };
 
+const FALLBACK_IMAGE =
+  'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80';
+
 async function getCategoriesData() {
   const supabase = createCatalogClient();
   if (!supabase) {
@@ -236,6 +228,20 @@ export default async function CategoriesPage() {
       return a.sort_order - b.sort_order;
     });
 
+  const browserCategories = sortedCategories.map((category) => ({
+    id: category.id,
+    name: category.name,
+    slug: category.slug,
+    image: category.icon_url || CATEGORY_META[category.slug]?.image || FALLBACK_IMAGE,
+    count: countsMap[category.id] || 0,
+    subcategories: (subcategoryMap[category.id] || []).map((sub) => ({
+      id: sub.id,
+      name: sub.name,
+      slug: sub.slug,
+      image: sub.icon_url,
+    })),
+  }));
+
   // SEO Schemas
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -308,232 +314,19 @@ export default async function CategoriesPage() {
       <JsonLd data={collectionPageSchema} />
       <JsonLd data={aeoCategoryFaqSchema} />
 
-      <main className="min-h-screen bg-neutral-50/60 pb-20">
-        {/* Breadcrumb Header */}
-        <div className="bg-white border-b border-neutral-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-            <nav className="flex items-center text-xs text-neutral-500 gap-1.5">
-              <Link href="/" className="hover:text-neutral-900 transition-colors">
-                Home
-              </Link>
-              <ChevronRight className="w-3 h-3 text-neutral-400" />
-              <span className="font-semibold text-neutral-900">Categories</span>
-            </nav>
+      <div className="bg-slate-100 md:pb-12">
+        <div className="max-w-7xl mx-auto md:px-6 lg:px-8 md:pt-4">
+          <div className="bg-white px-4 py-2.5 md:rounded-lg md:border md:border-neutral-200 md:mb-3 border-b border-neutral-200">
+            <h1 className="text-base md:text-2xl font-bold text-neutral-950">All Categories</h1>
+            <p className="text-[11px] md:text-sm text-neutral-500">Rent or buy in Pune &amp; Bhopal</p>
           </div>
+
+          <CategoryBrowser categories={browserCategories} />
         </div>
 
-        {/* Hero Section */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-neutral-950 via-neutral-900 to-neutral-950 text-white py-12 sm:py-16">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-orange-500/10 blur-[130px] rounded-full pointer-events-none" />
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-orange-400 text-xs font-semibold uppercase tracking-wider mb-4">
-              <Sparkles className="w-3.5 h-3.5" />
-              Curated Designer Fashion • Pune &amp; Bhopal
-            </div>
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
-              Explore All Categories
-            </h1>
-            <p className="mt-3 text-neutral-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-              Rent iconic bridal lehengas, royal sherwanis, glamorous gowns &amp; festive sarees at
-              a fraction of retail price. 100% sanitized, delivered to your door in Pune &amp; Bhopal.
-            </p>
-
-            {/* Quick Guarantees Strip */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs font-medium text-neutral-300">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>100% Sanitized Garments</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Truck className="w-4 h-4 text-orange-400" />
-                <span>Doorstep Delivery &amp; Pickup</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <RotateCcw className="w-4 h-4 text-amber-400" />
-                <span>Deposit Refunded Post-Inspection</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Categories Grid Container */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
-          {/* Quick Filters Bar */}
-          <div className="bg-white rounded-2xl shadow-sm border border-neutral-200/80 p-3 sm:p-4 mb-8 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
-              <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider mr-2 hidden sm:inline">
-                Quick Jump:
-              </span>
-              <a
-                href="#lehengas"
-                className="px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-orange-50 hover:text-orange-700 text-xs font-semibold text-neutral-700 transition-colors whitespace-nowrap"
-              >
-                Lehengas
-              </a>
-              <a
-                href="#sarees"
-                className="px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-orange-50 hover:text-orange-700 text-xs font-semibold text-neutral-700 transition-colors whitespace-nowrap"
-              >
-                Sarees
-              </a>
-              <a
-                href="#dresses"
-                className="px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-orange-50 hover:text-orange-700 text-xs font-semibold text-neutral-700 transition-colors whitespace-nowrap"
-              >
-                Gowns &amp; Dresses
-              </a>
-              <a
-                href="#men"
-                className="px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-orange-50 hover:text-orange-700 text-xs font-semibold text-neutral-700 transition-colors whitespace-nowrap"
-              >
-                Men&apos;s Sherwani
-              </a>
-              <a
-                href="#ethnic-wear"
-                className="px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-orange-50 hover:text-orange-700 text-xs font-semibold text-neutral-700 transition-colors whitespace-nowrap"
-              >
-                Ethnic Wear
-              </a>
-              <a
-                href="#accessories"
-                className="px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-orange-50 hover:text-orange-700 text-xs font-semibold text-neutral-700 transition-colors whitespace-nowrap"
-              >
-                Jewelry &amp; Accessories
-              </a>
-            </div>
-
-            <Link
-              href="/products?type=rent"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 text-white font-bold text-xs hover:bg-orange-500 shadow-sm transition-all"
-            >
-              <Flame className="w-3.5 h-3.5" />
-              All Trending Rentals →
-            </Link>
-          </div>
-
-          {/* Category Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {sortedCategories.map((category) => {
-              const meta = CATEGORY_META[category.slug] || {
-                image:
-                  'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=800&q=80',
-                description: `Explore premium ${category.name} available for rent and sale in Pune & Bhopal. 100% verified authentic fashion.`,
-                popularTags: ['Rent Online', 'Pune', 'Bhopal', 'Verified Quality'],
-              };
-
-              const subcategories = subcategoryMap[category.id] || [];
-              const productCount = countsMap[category.id] || 0;
-
-              return (
-                <div
-                  id={category.slug}
-                  key={category.id}
-                  className="group bg-white rounded-2xl overflow-hidden border border-neutral-200/80 shadow-xs hover:shadow-xl hover:border-orange-300 transition-all duration-300 flex flex-col"
-                >
-                  {/* Category Image Header */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-100">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={meta.image}
-                      alt={`${category.name} on Rent in Bhopal & Pune`}
-                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                    {/* Top Badges */}
-                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                      {meta.badge ? (
-                        <span className="px-2.5 py-1 rounded-full bg-orange-600/90 backdrop-blur-md text-white text-[11px] font-bold shadow-xs">
-                          {meta.badge}
-                        </span>
-                      ) : (
-                        <span />
-                      )}
-                      {productCount > 0 && (
-                        <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] font-semibold">
-                          {productCount} {productCount === 1 ? 'Outfit' : 'Outfits'}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Bottom Title on Image */}
-                    <div className="absolute bottom-3 left-4 right-4 text-white">
-                      <h2 className="font-serif text-2xl font-bold tracking-tight drop-shadow-sm">
-                        {category.name}
-                      </h2>
-                    </div>
-                  </div>
-
-                  {/* Body Content */}
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed mb-4">
-                        {meta.description}
-                      </p>
-
-                      {/* Subcategory Pills or Popular Tags */}
-                      {subcategories.length > 0 ? (
-                        <div className="mb-4">
-                          <p className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
-                            Subcategories:
-                          </p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {subcategories.map((sub) => (
-                              <Link
-                                key={sub.id}
-                                href={`/category/${sub.slug}`}
-                                className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-orange-100 hover:text-orange-800 text-xs font-medium text-neutral-700 transition-colors"
-                              >
-                                {sub.name}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      ) : meta.popularTags?.length > 0 ? (
-                        <div className="mb-4">
-                          <p className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
-                            Popular Looks:
-                          </p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {meta.popularTags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-2 py-0.5 rounded-md bg-neutral-100 text-[11px] font-medium text-neutral-600"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
-
-                    {/* Action Links */}
-                    <div className="pt-4 border-t border-neutral-100 grid grid-cols-2 gap-2">
-                      <Link
-                        href={`/category/${category.slug}?type=rent`}
-                        className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs shadow-xs hover:shadow-md transition-all text-center"
-                      >
-                        <Tag className="w-3.5 h-3.5" />
-                        Rent {category.name}
-                      </Link>
-                      <Link
-                        href={`/category/${category.slug}`}
-                        className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-semibold text-xs transition-colors text-center"
-                      >
-                        Explore All
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-1 pb-8">
           {/* Curated Occasion Collections Block */}
-          <section className="mt-16 bg-white rounded-3xl p-6 sm:p-10 border border-neutral-200/80 shadow-xs">
+          <section className="mt-4 bg-white rounded-lg p-4 sm:p-8 border border-neutral-200/80 shadow-xs">
             <div className="max-w-2xl">
               <span className="text-xs font-bold text-orange-600 uppercase tracking-wider">
                 Event-Ready Fashion
@@ -643,7 +436,7 @@ export default async function CategoriesPage() {
           </section>
 
           {/* AEO / FAQ Accordion Block */}
-          <section className="mt-16 bg-white rounded-3xl p-6 sm:p-10 border border-neutral-200/80 shadow-xs">
+          <section className="mt-4 bg-white rounded-lg p-4 sm:p-8 border border-neutral-200/80 shadow-xs">
             <div className="text-center max-w-xl mx-auto mb-8">
               <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">
                 Common Questions
@@ -701,7 +494,7 @@ export default async function CategoriesPage() {
             </div>
           </section>
         </div>
-      </main>
+      </div>
     </>
   );
 }

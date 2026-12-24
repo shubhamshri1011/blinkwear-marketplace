@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import type { Category } from '@/types/database';
 import { Sparkles, LayoutGrid } from 'lucide-react';
 
@@ -11,6 +12,13 @@ interface CategoryIconStripProps {
 }
 
 export function CategoryIconStrip({ categories }: CategoryIconStripProps) {
+  const pathname = usePathname();
+
+  // No category shortcuts on buying screens, or on the categories page which lists them already
+  if (['/categories', '/products/', '/cart', '/checkout'].some((p) => pathname.startsWith(p))) {
+    return null;
+  }
+
   if (!categories || categories.length === 0) {
     return null;
   }

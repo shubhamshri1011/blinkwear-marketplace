@@ -266,7 +266,7 @@ export function ProductDetailView({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-24 lg:py-10">
       {/* Seller Boutique Branding Bar */}
       {sellerStorefront && (
         <div className="mb-6 -mt-2 p-3 sm:p-4 rounded-2xl bg-neutral-950 text-white flex items-center justify-between gap-4 shadow-sm border border-neutral-800">
@@ -863,6 +863,41 @@ export function ProductDetailView({
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Phone buy bar: price and actions stay reachable while scrolling */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white px-3 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] shadow-[0_-4px_16px_rgba(0,0,0,0.12)]">
+        {(actionError || (activeMode === 'rent' && !isDateAvailable && availabilityMessage)) && (
+          <p role="alert" className="mb-1.5 text-xs text-rose-700">{actionError || availabilityMessage}</p>
+        )}
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-base font-bold text-neutral-950">
+              {activeMode === 'rent'
+                ? formatCurrency(pricing.totalCharged)
+                : formatCurrency(product.discount_price || product.sale_price)}
+            </p>
+            <p className="text-[11px] text-neutral-500">
+              {activeMode === 'rent' ? `${rentalDays} days, incl. deposit` : 'Pre-loved'}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={isSubmitting || (activeMode === 'rent' ? !isDateAvailable : product.stock_quantity <= 0)}
+            onClick={() => handleAddToCart(false)}
+            className="rounded-lg border border-neutral-900 px-4 py-3 text-xs font-bold text-neutral-900 disabled:opacity-50"
+          >
+            Add to Bag
+          </button>
+          <button
+            type="button"
+            disabled={isSubmitting || (activeMode === 'rent' ? !isDateAvailable : product.stock_quantity <= 0)}
+            onClick={() => handleAddToCart(true)}
+            className="rounded-lg bg-orange-500 px-5 py-3 text-xs font-bold text-neutral-950 disabled:opacity-50"
+          >
+            {activeMode === 'rent' ? 'Rent Now' : 'Buy Now'}
+          </button>
         </div>
       </div>
     </div>
