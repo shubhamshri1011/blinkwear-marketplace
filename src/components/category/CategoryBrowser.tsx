@@ -36,10 +36,10 @@ export function CategoryBrowser({ categories }: { categories: BrowserCategory[] 
 
   return (
     // Phone height = screen minus sticky header and bottom navigation; both columns scroll on their own
-    <div className="flex h-[calc(100dvh-13rem)] min-h-[360px] md:h-auto bg-white md:rounded-lg md:border md:border-neutral-200">
+    <div className="flex h-[calc(100dvh-15rem-env(safe-area-inset-bottom,0px))] md:h-auto bg-white md:rounded-lg md:border md:border-neutral-200">
       <nav
         aria-label="Categories"
-        className="w-[88px] sm:w-32 md:w-56 shrink-0 overflow-y-auto overscroll-contain bg-slate-100 md:rounded-l-lg"
+        className="w-[88px] sm:w-32 md:w-56 shrink-0 overflow-y-auto overscroll-contain bg-slate-100 pb-4 md:pb-0 md:rounded-l-lg"
       >
         {categories.map((cat) => {
           const active = cat.id === activeId;
@@ -72,7 +72,7 @@ export function CategoryBrowser({ categories }: { categories: BrowserCategory[] 
         })}
       </nav>
 
-      <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 md:p-5">
+      <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 pb-6 md:p-5">
         {/* Every panel stays in the HTML so search engines can follow all category links */}
         {categories.map((cat) => (
           <section key={cat.id} hidden={cat.id !== activeId} aria-label={cat.name}>
