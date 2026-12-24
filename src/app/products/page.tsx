@@ -180,11 +180,12 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <div className="bg-slate-100">
+    <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 pt-3 pb-20 lg:pb-8">
       <JsonLd data={[breadcrumbSchema, itemListSchema]} />
 
       {/* Crawlable Semantic Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 text-xs text-neutral-500 overflow-x-auto whitespace-nowrap scrollbar-none py-1">
+      <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1.5 text-xs text-neutral-500 overflow-x-auto whitespace-nowrap scrollbar-none py-1">
         <Link href="/" className="hover:text-neutral-900 inline-flex items-center gap-1">
           <Home className="w-3.5 h-3.5" /> Home
         </Link>
@@ -195,9 +196,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       </nav>
 
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-neutral-100 mb-8">
+      <div className="mb-3 rounded-lg bg-white border border-neutral-200 px-3 py-3 sm:px-4">
         <div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">
+          <h1 className="text-lg sm:text-2xl font-bold text-neutral-900 tracking-tight">
             {resolvedParams.q
               ? `Search Results for "${resolvedParams.q}"`
               : resolvedParams.type === 'rent'
@@ -206,16 +207,16 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               ? 'Pre-Loved Designer Wardrobe'
               : 'All Designer Outfits'}
           </h1>
-          <p className="text-sm text-neutral-500 mt-1">
+          <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
             Showing {products.length} {products.length === 1 ? 'item' : 'items'} available with doorstep delivery
           </p>
         </div>
       </div>
 
       {/* Main Layout: Filter Sidebar + Products Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-x-3 items-start">
         {/* Filter Sidebar */}
-        <aside className="lg:col-span-1">
+        <aside>
           <Suspense fallback={<div className="h-96 bg-neutral-50 rounded-2xl animate-pulse" />}>
             <ProductsFilter
               categories={categories}
@@ -225,9 +226,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         </aside>
 
         {/* Products Grid */}
-        <main className="lg:col-span-3">
+        <div className="min-w-0">
           {products.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3">
               {products.map((product, index) => (
                 <ProductCard
                   key={product.id}
@@ -247,8 +248,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               </p>
             </div>
           )}
-        </main>
+        </div>
       </div>
+    </div>
     </div>
   );
 }

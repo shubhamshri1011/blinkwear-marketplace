@@ -14,6 +14,7 @@ import { HeroBannerSlider } from './HeroBannerSlider';
 import { TopStripBanner } from './TopStripBanner';
 import { MidTilesBanner } from './MidTilesBanner';
 import { ProductRowBlock } from './ProductRowBlock';
+import { ProductCard } from '@/components/product/ProductCard';
 import { CategoryTilesBlock } from './CategoryTilesBlock';
 import { OccasionTilesBlock } from './OccasionTilesBlock';
 import { BannerGroupBlock } from './BannerGroupBlock';
@@ -143,33 +144,9 @@ export function HomeFeedClient({
               <h2 className="font-serif text-2xl font-bold text-neutral-950 mb-4">
                 Trending Designer Wear in {selectedCity}
               </h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
                 {fallbackFeatured.map((prod) => (
-                  <ProductRowBlock
-                    key={prod.id}
-                    block={{
-                      id: 'fallback-featured',
-                      block_type: 'product_row',
-                      title: 'Trending Outfits',
-                      subtitle: null,
-                      view_all_href: '/products?type=rent',
-                      source_type: 'rule',
-                      source_rule: 'trending_rentals',
-                      category_id: null,
-                      curated_product_ids: [],
-                      banner_ids: [],
-                      item_limit: 8,
-                      city_filter: 'all',
-                      sort_order: 1,
-                      is_active: true,
-                      start_at: null,
-                      end_at: null,
-                      created_at: '',
-                      updated_at: '',
-                    }}
-                    products={fallbackFeatured}
-                    selectedCity={selectedCity}
-                  />
+                  <ProductCard key={prod.id} product={prod} />
                 ))}
               </div>
             </div>

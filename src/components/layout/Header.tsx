@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -45,15 +45,6 @@ export function Header({ logoUrl, categories: propCategories = [] }: HeaderProps
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,7 +73,7 @@ export function Header({ logoUrl, categories: propCategories = [] }: HeaderProps
       />
 
       {/* Top micro-announcement bar */}
-      <div className="bg-neutral-950 text-neutral-300 text-xs py-2 px-4 border-b border-neutral-800 overflow-hidden">
+      <div className="hidden md:block bg-neutral-950 text-neutral-300 text-xs py-2 px-4 border-b border-neutral-800 overflow-hidden">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-4 min-w-0">
             <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium whitespace-nowrap">
@@ -118,13 +109,7 @@ export function Header({ logoUrl, categories: propCategories = [] }: HeaderProps
       </div>
 
       {/* Main sticky navigation bar */}
-      <header
-        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
-          isScrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-xs border-b border-neutral-200/80 py-3'
-            : 'bg-white border-b border-neutral-100 py-4'
-        }`}
-      >
+      <header className="sticky top-0 z-40 w-full bg-white border-b border-neutral-200 py-2.5 md:py-3 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-2 sm:gap-6">
             {/* Mobile menu trigger */}
@@ -164,10 +149,10 @@ export function Header({ logoUrl, categories: propCategories = [] }: HeaderProps
                     className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded-lg shadow-2xs group-hover:scale-105 transition-transform"
                     priority
                   />
-                  <span className="font-serif text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-neutral-950 group-hover:text-neutral-800 transition-colors">
+                  <span className="font-serif text-lg sm:text-2xl font-extrabold tracking-tight text-neutral-950 group-hover:text-neutral-800 transition-colors">
                     Blink<span className="text-orange-600 font-sans">Wear</span><span className="text-orange-500 font-sans text-lg sm:text-2xl font-bold">.in</span>
                   </span>
-                  <span className="hidden sm:inline-block text-[10px] uppercase font-bold tracking-widest bg-neutral-900 text-neutral-200 px-1.5 py-0.5 rounded-sm shrink-0">
+                  <span className="hidden xl:inline-block text-[10px] uppercase font-bold tracking-widest bg-neutral-900 text-neutral-200 px-1.5 py-0.5 rounded-sm shrink-0">
                     Rental
                   </span>
                 </>
@@ -189,7 +174,7 @@ export function Header({ logoUrl, categories: propCategories = [] }: HeaderProps
             {/* Search Bar */}
             <form
               onSubmit={handleSearchSubmit}
-              className="hidden md:flex flex-1 max-w-md lg:max-w-lg relative mx-2 lg:mx-4"
+              className="hidden md:flex flex-1 max-w-2xl relative mx-2 lg:mx-4"
             >
               <div className="relative w-full">
                 <input
@@ -197,12 +182,12 @@ export function Header({ logoUrl, categories: propCategories = [] }: HeaderProps
                   placeholder={`Search designer lehengas, sherwanis, tuxedos in ${selectedCity}...`}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-neutral-50 text-neutral-900 placeholder-neutral-400 text-sm rounded-full pl-10 pr-24 py-2.5 border border-neutral-200 focus:outline-hidden focus:border-neutral-900 focus:bg-white transition-all shadow-2xs"
+                  className="w-full bg-neutral-50 text-neutral-900 placeholder-neutral-400 text-sm rounded-lg pl-10 pr-24 py-2.5 border border-neutral-200 focus:outline-hidden focus:border-orange-500 focus:bg-white transition-all shadow-2xs"
                 />
                 <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <button
                   type="submit"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-neutral-950 text-white text-xs font-medium px-4 py-1.5 rounded-full hover:bg-neutral-800 transition-colors"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-orange-500 text-neutral-950 text-xs font-bold px-4 py-1.5 rounded-md hover:bg-orange-400 transition-colors"
                 >
                   Search
                 </button>
@@ -211,10 +196,19 @@ export function Header({ logoUrl, categories: propCategories = [] }: HeaderProps
 
             {/* Right side actions */}
             <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsCityModalOpen(true)}
+                aria-label={`Change city, currently ${selectedCity}`}
+                className="md:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-neutral-100 text-xs font-semibold text-neutral-800"
+              >
+                <MapPin className="w-3.5 h-3.5 text-orange-600" />
+                <span className="max-w-[64px] truncate">{selectedCity}</span>
+              </button>
               {/* Wishlist */}
               <Link
                 href="/wishlist"
-                className="relative p-2 text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 rounded-full transition-colors"
+                className="hidden md:block relative p-2 text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 rounded-full transition-colors"
                 aria-label="Wishlist"
               >
                 <Heart className="w-5 h-5" />
@@ -240,7 +234,7 @@ export function Header({ logoUrl, categories: propCategories = [] }: HeaderProps
               </Link>
 
               {/* User Dropdown */}
-              <div className="relative">
+              <div className="relative hidden md:block">
                 {user ? (
                   <div>
                     <button
@@ -366,31 +360,32 @@ export function Header({ logoUrl, categories: propCategories = [] }: HeaderProps
           </div>
 
           {/* Mobile search bar */}
-          <div className="mt-3 md:hidden">
+          <div className="mt-2.5 md:hidden">
             <form onSubmit={handleSearchSubmit} className="relative w-full">
               <input
                 type="text"
-                placeholder={`Search in ${selectedCity}...`}
+                placeholder="Search lehenga, sherwani, gown..."
+                aria-label="Search products"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-neutral-50 text-neutral-900 placeholder-neutral-400 text-sm rounded-full pl-9 pr-20 py-2 border border-neutral-200 focus:outline-hidden focus:border-neutral-900"
+                className="w-full bg-neutral-50 text-neutral-900 placeholder-neutral-400 text-sm rounded-lg pl-9 pr-20 py-2.5 border border-neutral-200 focus:outline-hidden focus:border-orange-500"
               />
               <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <button
                 type="submit"
-                className="absolute right-1 top-1/2 -translate-y-1/2 bg-neutral-950 text-white text-xs px-3 py-1 rounded-full font-medium"
+                className="absolute right-1 top-1/2 -translate-y-1/2 bg-orange-500 text-neutral-950 text-xs px-3 py-1.5 rounded-md font-bold"
               >
                 Go
               </button>
             </form>
           </div>
         </div>
-
-        {/* Horizontal Category Navigation Strip */}
-        {categories && categories.length > 0 && (
-          <CategoryIconStrip categories={categories} />
-        )}
       </header>
+
+      {/* Horizontal Category Navigation Strip: scrolls with the page to save screen space */}
+      {categories && categories.length > 0 && (
+        <CategoryIconStrip categories={categories} />
+      )}
 
       {/* Mobile Drawer Menu */}
       {isMobileMenuOpen && (
