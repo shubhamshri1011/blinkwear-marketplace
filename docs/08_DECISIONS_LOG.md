@@ -22,3 +22,4 @@ These are recorded decisions, not confirmation that the corresponding SQL migrat
 - Product cards: whole card is the link, shows discount percentage, deposit, city and size.
 - Listing (`/products`): sticky Sort and Filter bar, removable filter chips, price ranges once Rent or Buy is chosen.
 - Product page: sticky buy bar on small screens.
+- `/categories`: compact title replaces the large hero; a category list on the left with a panel (banner, Rent / Buy / View all, subcategories) on the right replaces the long cards. The header category strip is hidden on this page.

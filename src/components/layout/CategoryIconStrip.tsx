@@ -14,8 +14,8 @@ interface CategoryIconStripProps {
 export function CategoryIconStrip({ categories }: CategoryIconStripProps) {
   const pathname = usePathname();
 
-  // Keep buying screens focused: no category shortcuts on product, bag or checkout
-  if (['/products/', '/cart', '/checkout'].some((p) => pathname.startsWith(p))) {
+  // No category shortcuts on buying screens, or on the categories page which lists them already
+  if (['/categories', '/products/', '/cart', '/checkout'].some((p) => pathname.startsWith(p))) {
     return null;
   }
 
